@@ -420,7 +420,7 @@ body[data-gala="2"]::after{display:none}
 .titles-head .t-main{font-weight:900;line-height:1.12;font-size:clamp(38px,5vw,72px);margin-top:6px}
 .titles-head .t-sub{font-weight:700;letter-spacing:.18em;font-size:clamp(13px,1.5vw,19px);color:#B9B4C8;
  text-align:right;line-height:1.7;white-space:nowrap}
-.titles-grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+.titles-grid{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);
  gap:16px;margin-top:3.4vh;text-align:left;min-height:0}
 .title-cell{position:relative;overflow:hidden;border-radius:18px;padding:20px 24px;
  display:flex;flex-direction:column;justify-content:space-between;gap:10px;
@@ -581,7 +581,7 @@ body[data-tv-act="0"]::after,body[data-tv-act="2"]::after,body[data-tv-act="4"]:
 .opening .qr-box img,.opening .qr-box canvas{width:min(184px,19vh)!important}
 .open-cast{margin-top:2.6vh}
 .open-cast .cast-label{margin:0 0 10px;color:#F0B429}
-.cast-grid{display:grid;grid-template-columns:repeat(9,1fr);border-top:1px solid rgba(246,241,231,.4);
+.cast-grid{display:grid;grid-template-columns:repeat(10,1fr);border-top:1px solid rgba(246,241,231,.4);
  border-left:1px solid rgba(246,241,231,.4)}
 .cast-cell{border-right:1px solid rgba(246,241,231,.4);border-bottom:1px solid rgba(246,241,231,.4);
  padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px}
@@ -811,15 +811,16 @@ button:active:not(:disabled){transform:scale(.93) rotate(-1deg)}
 .open-cast .cast-label{color:#161616;letter-spacing:.2em}
 .cast-grid{border:0;gap:10px}
 .cast-cell{border:3px solid #161616;border-radius:999px;padding:5px 8px;align-items:center;box-shadow:0 4px 0 #161616;animation:partyPop .5s cubic-bezier(.2,1.6,.35,1) both}
-.cast-cell:nth-child(9n+1){background:#FF5CA8;color:#fff;transform:rotate(-3deg);animation-delay:0.15s}
-.cast-cell:nth-child(9n+2){background:#245BFF;color:#fff;transform:rotate(2deg);animation-delay:0.20s}
-.cast-cell:nth-child(9n+3){background:#fff;color:#161616;transform:rotate(-2deg);animation-delay:0.25s}
-.cast-cell:nth-child(9n+4){background:#2FE0A8;color:#05231A;transform:rotate(3deg);animation-delay:0.30s}
-.cast-cell:nth-child(9n+5){background:#FF7A1A;color:#fff;transform:rotate(-2deg);animation-delay:0.35s}
-.cast-cell:nth-child(9n+6){background:#7C3AED;color:#fff;transform:rotate(2deg);animation-delay:0.40s}
-.cast-cell:nth-child(9n+7){background:#161616;color:var(--party-yellow);transform:rotate(-3deg);animation-delay:0.45s}
-.cast-cell:nth-child(9n+8){background:#00B4D8;color:#fff;transform:rotate(2deg);animation-delay:0.50s}
-.cast-cell:nth-child(9n+9){background:#E8232A;color:#fff;transform:rotate(-2deg);animation-delay:0.55s}
+.cast-cell:nth-child(10n+1){background:#FF5CA8;color:#fff;transform:rotate(-3deg);animation-delay:0.15s}
+.cast-cell:nth-child(10n+2){background:#245BFF;color:#fff;transform:rotate(2deg);animation-delay:0.20s}
+.cast-cell:nth-child(10n+3){background:#fff;color:#161616;transform:rotate(-2deg);animation-delay:0.25s}
+.cast-cell:nth-child(10n+4){background:#2FE0A8;color:#05231A;transform:rotate(3deg);animation-delay:0.30s}
+.cast-cell:nth-child(10n+5){background:#FF7A1A;color:#fff;transform:rotate(-2deg);animation-delay:0.35s}
+.cast-cell:nth-child(10n+6){background:#7C3AED;color:#fff;transform:rotate(2deg);animation-delay:0.40s}
+.cast-cell:nth-child(10n+7){background:#161616;color:var(--party-yellow);transform:rotate(-3deg);animation-delay:0.45s}
+.cast-cell:nth-child(10n+8){background:#00B4D8;color:#fff;transform:rotate(2deg);animation-delay:0.50s}
+.cast-cell:nth-child(10n+9){background:#E8232A;color:#fff;transform:rotate(-2deg);animation-delay:0.55s}
+.cast-cell:nth-child(10n+10){background:#C6F135;color:#161616;transform:rotate(3deg);animation-delay:0.60s}
 .cast-cell .cast-no{color:inherit;opacity:.75}
 .cast-cell .cast-name{font-size:clamp(16px,1.8vw,24px)}
 .open-foot{border-top:0;padding:0 250px 0 205px;margin-top:1.2vh}
@@ -979,7 +980,7 @@ ol.steps li::before{color:var(--party-pink)}
 
 <script>
 "use strict";
-var PEOPLE=["Sunny","璽安","君維","書昂","乃瑜","韻璇","映穎","哲銘","信廷"];
+var PEOPLE=["Sunny","璽安","君維","書昂","乃瑜","韻璇","映穎","哲銘","信廷","家豪"];
 var PROMPT="用『2026 Wrapped』幫我做一份 5 頁簡報，根據你今年跟我的所有對話，不要客氣、講具體一點，沒有紀錄就說沒有、不要編。每頁只要標題加一句話，照這個格式回我：\n第1頁 年度關鍵字：一個詞＋為什麼\n第2頁 我今年最常問你什麼\n第3頁 我最常卡住、一直繞不過去的事\n第4頁 我嘴上說沒事、其實最在意的事\n第5頁 我的 2026 年度稱號（毒舌一點）＋給 2027 的我一句話";
 var PROMPT_HTML="用『2026 Wrapped』幫我做一份 5 頁簡報，根據你今年跟我的所有對話，不要客氣、講具體一點，沒有紀錄就說沒有、不要編。做成單一 HTML 檔，5 頁投影片可點擊翻頁，字要大、適合電視投影，內容依序：年度關鍵字、我今年最常問你什麼、我最常卡住的事、我嘴上說沒事其實最在意的事、我的 2026 年度稱號（毒舌一點）＋給 2027 的我一句話。只回 HTML 程式碼，不要解釋。";
 /* 第一幕到底多不熟：10 題定版貼文（未揭曉時帳號、頭像、日期遮蔽，██ 為文案遮字；
@@ -1254,7 +1255,8 @@ var WRAP_THEMES={
  "韻璇":{c:["#FF7EB6","#B8A9FF","#7FF0C8","#FF5C39"],ink:"#2E1030",paper:"#FFF0F7"},
  "映穎":{c:["#FF8A00","#FF2E63","#FFE93D","#00B8A9"],ink:"#2B1400",paper:"#FFF6E8"},
  "哲銘":{c:["#3D7BFF","#FFB800","#1B2A6B","#E4572E"],ink:"#0D1230",paper:"#EEF2FF"},
- "信廷":{c:["#00C2A8","#FF6B6B","#FFE66D","#5B5BD6"],ink:"#06302A",paper:"#EFFFF9"}
+ "信廷":{c:["#00C2A8","#FF6B6B","#FFE66D","#5B5BD6"],ink:"#06302A",paper:"#EFFFF9"},
+ "家豪":{c:["#E11D48","#FFC83D","#1E3A8A","#5EEAD4"],ink:"#2A0610",paper:"#FFF0F3"}
 };
 var WRAP_EN=["KEYWORD OF THE YEAR","MOST ASKED","STUCK ON REPEAT","DEEP DOWN","TITLE OF THE YEAR"];
 var WRAP_PATTERNS=["rings","checker","waves","dots","stripes"];
@@ -1550,9 +1552,9 @@ function renderTV(){
    '<div class="open-right"><div class="open-ten" aria-hidden="true">10</div>'+
    '<div class="open-ten-label">畢業十年 · 還記得多少？</div>'+
    '<div class="invite">'+qrHtml("qr1")+'<div class="invite-label">掃我加入</div><div class="room-code">'+esc(room)+'</div><div class="invite-note">ROOM CODE・房間碼</div></div></div></div>'+
-   '<div class="open-cast"><div class="cast-label">CAST · 九位同學，到底多不熟？</div>'+
+   '<div class="open-cast"><div class="cast-label">CAST · 十位同學，到底多不熟？</div>'+
    '<div class="cast-grid">'+PEOPLE.map(function(p,i){
-     return '<div class="cast-cell"><span class="cast-no">0'+(i+1)+'</span>'+
+     return '<div class="cast-cell"><span class="cast-no">'+(i+1<10?"0":"")+(i+1)+'</span>'+
      '<span class="cast-name">'+esc(p)+'</span></div>'}).join("")+'</div></div>'+
    '<footer class="open-foot"><span>掃 QR code 加入，等主持人開始</span>'+
    '<span class="open-room">ROOM · '+esc(room)+'</span></footer>'+
@@ -1663,7 +1665,7 @@ function renderTV(){
    var p=state.a2.person,qq=state.a2.q;
    html='<div class="tv-stage quiz-stage theme-party-yellow"><div class="tv-inner">'+
    chapterHead("III","年度抽籤","ACT III · ANNUAL DRAW",
-     '<div class="chapter-meta">第 '+Math.min(state.a2.drawn.length,9)+' / 9 位<span>抽人抽題 · 不重複</span></div>')+
+     '<div class="chapter-meta">第 '+Math.min(state.a2.drawn.length,PEOPLE.length)+' / '+PEOPLE.length+' 位<span>抽人抽題 · 不重複</span></div>')+
    '<div class="quiz-body">';
    if(!p)html+='<div class="tv-title">'+partyChars("誰先來？")+'</div><div class="tv-sub">主持人抽人中…名字馬上滾起來</div>';
    else{
@@ -1755,7 +1757,7 @@ function renderTV(){
      html='<div class="tv-stage titles-stage"><div class="titles-inner">'+
      '<div class="titles-head"><div><div class="t-kicker">2026 WRAPPED · ACT V</div>'+
      '<div class="t-main">2026 年度稱號總表</div></div>'+
-     '<div class="t-sub">九位同學的年度歌單<br>合照背景就是這一頁</div></div>'+
+     '<div class="t-sub">十位同學的年度歌單<br>合照背景就是這一頁</div></div>'+
      '<div class="titles-grid">'+titles.map(function(t,i){
        var th=wrapTheme(t.name),bg=th.c[0],fg=fgOn(th,bg);
        var inner=t.html?'<div class="t-title">HTML 版</div>'
@@ -1888,8 +1890,8 @@ function renderHost(){
  }else if(a===3){
    var p=state.a2.person,qq=state.a2.q;
    var remain=PEOPLE.filter(function(n){return state.a2.drawn.indexOf(n)<0});
-   h+='<div class="card"><div class="kicker">已抽 '+state.a2.drawn.length+' / 9 位・題庫剩 '+(QUESTIONS.length-state.a2.usedQ.length)+' 題</div>'+
-   '<div class="progress"><i style="width:'+(state.a2.drawn.length/9*100)+'%"></i></div>'+
+   h+='<div class="card"><div class="kicker">已抽 '+state.a2.drawn.length+' / '+PEOPLE.length+' 位・題庫剩 '+(QUESTIONS.length-state.a2.usedQ.length)+' 題</div>'+
+   '<div class="progress"><i style="width:'+(state.a2.drawn.length/PEOPLE.length*100)+'%"></i></div>'+
    (p?'<div class="big-answer">現在是：'+esc(p)+'</div>':'<div class="big-answer">還沒抽人</div>')+
    (qq!=null?'<p style="font-size:20px;line-height:1.6">'+esc(QUESTIONS[qq])+'</p>':'<p class="muted">還沒抽題</p>')+
    '<button class="btn" id="drawPerson" '+(p||!remain.length?"disabled":"")+'>抽人（剩 '+remain.length+' 人）</button>'+
@@ -1903,7 +1905,7 @@ function renderHost(){
    var playHtml=playing&&isHtmlAnswer(state.a3.revealText);
    var playPages=playing&&!playHtml?parseWrapped(state.a3.revealText):[];
    var playPage=playPages.length?Math.max(0,Math.min(playPages.length-1,state.a3.page||0)):0;
-   h+='<div class="card"><div class="kicker">2026 WRAPPED・已提交 '+sub.length+' / 9 人</div>'+
+   h+='<div class="card"><div class="kicker">2026 WRAPPED・已提交 '+sub.length+' / '+PEOPLE.length+' 人</div>'+
    '<p class="muted">點名字開始播他的 Wrapped：文字版會自動播放（每頁約 6 秒、稱號頁停久一點），你隨時可以手動翻頁或暫停。提交內容在你點播前不會上電視，還沒交的不能點。</p><div class="chips">'+
    PEOPLE.map(function(n){
      var has=!!answers[n],cur=playing&&state.a3.revealName===n;
