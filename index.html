@@ -1051,8 +1051,8 @@ var ACT_NUMERAL=["","I","II","III","IV","",""];
 
 var qs=new URLSearchParams(location.search);
 var role=qs.get("role")||"";
-/* Short 4-digit room code: easy to type on a phone at the party */
-function genRoom(){return String(1000+Math.floor(Math.random()*9000))}
+/* Fixed room code for the party: every device lands in the same room by default */
+function genRoom(){return "2016"}
 var room=(qs.get("room")||genRoom()).toLowerCase().replace(/[^a-z0-9-]/g,"")||genRoom();
 var myId=Math.random().toString(36).slice(2,9);
 document.getElementById("roomTag").textContent="房間 "+room+(role?"・"+role:"");
@@ -1387,7 +1387,7 @@ function renderHome(){
  '<div class="kicker">2026 大學同學年度遊戲 · 畢業十年</div><h1>'+partyChars("到底多不熟？")+'</h1>'+
  '<div class="act-pills"><span>I 到底多不熟</span><span>II 劇場對白搶答</span><span>III 年度抽籤</span><span>IV 舞台設計搶答</span><span>V AI 大揭露</span></div>'+
  '<p class="sub">同一頁分三個角色，手機按、電視立刻跟著變。今晚先這樣測：Mac 開電視畫面 AirPlay 到 Apple TV，你的 Android 手機開主持人遙控，再用另一支手機掃 QR code 當參與者。</p>'+
- '<label for="roomInput">房間碼（已自動產生，電視和主持人要用同一個）</label>'+
+ '<label for="roomInput">房間碼（預設固定為 2016，不用改）</label>'+
  '<input type="text" id="roomInput" value="'+esc(room)+'" autocomplete="off" inputmode="numeric">'+
  '<div class="role-grid">'+
  '<a class="role-btn tv" data-role="tv" href="#"><em>TELEVISION</em><b>電視畫面</b><span>Mac 開這個，再 AirPlay 到 Apple TV。只顯示大字題目、揭曉和 QR code，設定好就不用碰。</span></a>'+
