@@ -940,6 +940,35 @@ ol.steps li::before{color:var(--party-pink)}
  .room-tag{left:12px}
  .toast{bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
+
+/* ---------- Scoreboard (host) + finale ranking (TV) ---------- */
+.ava{display:inline-flex;align-items:center;justify-content:center;flex:none;width:1.9em;height:1.9em;border-radius:50%;
+ font-weight:900;line-height:1;border:2px solid #161616;box-shadow:0 2px 0 #161616;font-size:1em}
+.ava.unknown{background:#fff;color:rgba(22,22,22,.5);border-style:dashed;box-shadow:none}
+.score-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.score-row{display:grid;grid-template-columns:1fr 52px 50px 78px;align-items:center;gap:8px}
+.score-name{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;min-width:0}
+.score-name .ava{font-size:15px}
+.score-val{font-weight:900;font-size:26px;text-align:center;font-variant-numeric:tabular-nums}
+.score-btn{min-height:48px;border:2px solid #161616;border-radius:999px;background:#fff;color:#161616;font-weight:900;font-size:20px}
+.score-btn.plus{background:#161616;color:var(--party-yellow)}
+.rank-host{line-height:2}
+.rank-host .ava{font-size:13px;margin-right:4px;vertical-align:middle}
+.tv-stage.rank-stage{padding:6vh 6vw;justify-content:flex-start}
+.rank-stage .tv-inner{max-width:1320px}
+.rank-title{font-size:clamp(40px,7vh,96px)!important;margin:.05em 0 .35em!important}
+.rank-list{display:flex;flex-direction:column;gap:1.1vh;width:100%}
+.rank-row{display:grid;grid-template-columns:3.4em 1fr auto;align-items:center;gap:1.6vw;background:#fff;color:#161616;
+ border:3px solid #161616;border-radius:999px;padding:.7vh 2.4vw;box-shadow:0 5px 0 #161616;font-weight:900;
+ font-size:clamp(18px,3vh,38px);text-align:left}
+.rank-row.hidden{background:rgba(255,255,255,.35);color:rgba(22,22,22,.45);border-style:dashed;box-shadow:none}
+.rank-row.champ{background:#161616;color:var(--party-yellow);font-size:clamp(26px,5vh,60px);padding:1.2vh 2.8vw;
+ transform:rotate(-1deg);box-shadow:0 7px 0 rgba(0,0,0,.35)}
+.rank-row.champ .ava{border-color:#fff;box-shadow:0 2px 0 #fff}
+.rank-names{display:flex;flex-wrap:wrap;align-items:center;gap:.35em 1em;min-width:0}
+.rank-person{display:inline-flex;align-items:center;gap:.4em}
+.rank-score{font-variant-numeric:tabular-nums}
+@media(max-width:760px){.rank-row{border-radius:22px}}
 </style>
 </head>
 <body>
@@ -1063,6 +1092,7 @@ function freshState(){return{v:4,act:0,
  aDesign:{idx:0,revealed:false,quizEndsAt:0},
  a2:{drawn:[],person:null,q:null,usedQ:[],swapped:[]},
  a3:{view:"prompt",revealName:null,revealText:"",page:0,played:[],titles:null,auto:false,paused:false,pageDur:0,pageEndsAt:0,remainMs:0,playId:0},
+ scores:{},fin:{view:"rank",shown:0},
  submitted:[],seq:0,sender:myId};}
 function normalizeState(s){
  if(!s.a1)s.a1={idx:0,revealed:false};
@@ -1081,6 +1111,11 @@ function normalizeState(s){
  if(typeof s.a3.remainMs!=="number")s.a3.remainMs=0;
  if(typeof s.a3.playId!=="number")s.a3.playId=0;
  if(!s.submitted)s.submitted=[];
+ if(!s.scores||typeof s.scores!=="object")s.scores={};
+ PEOPLE.forEach(function(n){s.scores[n]=Math.max(0,Math.floor(+s.scores[n]||0))});
+ if(!s.fin||typeof s.fin!=="object")s.fin={view:"rank",shown:0};
+ if(s.fin.view!=="quote")s.fin.view="rank";
+ s.fin.shown=Math.max(0,Math.floor(+s.fin.shown||0));
  s.a1.idx=Math.max(0,Math.min(ACT1.length-1,s.a1.idx||0));
  s.aLines.idx=Math.max(0,Math.min(LINES.length-1,s.aLines.idx||0));
  s.aDesign.idx=Math.max(0,Math.min(DESIGN.length-1,s.aDesign.idx||0));
@@ -1214,6 +1249,27 @@ var WRAP_THEMES={
 var WRAP_EN=["KEYWORD OF THE YEAR","MOST ASKED","STUCK ON REPEAT","DEEP DOWN","TITLE OF THE YEAR"];
 var WRAP_PATTERNS=["rings","checker","waves","dots","stripes"];
 function wrapTheme(name){return WRAP_THEMES[name]||WRAP_THEMES[PEOPLE[0]]}
+/* Letter avatar in each person's theme colour (no headshots in this build) */
+function avatarHtml(name){
+ if(!name)return '<span class="ava unknown" aria-hidden="true">?</span>';
+ var t=wrapTheme(name),bg=t.c[0],fg=relLum(bg)>0.35?t.ink:"#fff";
+ return '<span class="ava" style="background:'+bg+';color:'+fg+'" aria-hidden="true">'+esc(name.charAt(0))+'</span>';
+}
+/* Group players by score, highest first; ties share a rank (1,2,2,4...) */
+function rankGroups(scores){
+ var vals=[];PEOPLE.forEach(function(n){var v=scores[n]||0;if(vals.indexOf(v)<0)vals.push(v)});
+ vals.sort(function(a,b){return b-a});
+ return vals.map(function(v){
+   return{score:v,names:PEOPLE.filter(function(n){return(scores[n]||0)===v}),
+     rank:1+PEOPLE.filter(function(n){return(scores[n]||0)>v}).length}});
+}
+/* Fingerprint of what the TV / guest screens show: scores only matter in the finale.
+   Lets score taps during acts I-IV skip a full re-render (which would replay animations). */
+function viewKey(st){
+ return JSON.stringify(st,function(k,v){
+   return(k==="seq"||k==="sender"||(k==="scores"&&st.act!==6))?undefined:v});
+}
+var lastFinShown=-1;
 function relLum(hex){
  var n=parseInt(hex.slice(1),16),ch=[(n>>16)&255,(n>>8)&255,n&255].map(function(v){
    v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});
@@ -1357,7 +1413,10 @@ function connect(){
      if(s.v!==4)return; /* 舊版幕次編號與題庫不同，忽略舊進度 */
      if(s.sender===myId)return;
      if((s.seq||0)<(state.seq||0)&&gotRemoteState)return;
-     state=normalizeState(s);gotRemoteState=true;render();
+     var hadState=gotRemoteState,prevKey=viewKey(state);
+     state=normalizeState(s);gotRemoteState=true;
+     if(role!=="host"&&hadState&&viewKey(state)===prevKey)return;
+     render();
    }else if(topic.indexOf(T_ANS)===0){
      var name="";try{name=JSON.parse(text).name||""}catch(e){}
      if(!name){for(var i=0;i<PEOPLE.length;i++)if(T_ANS+hashStr("name:"+PEOPLE[i])===topic)name=PEOPLE[i]}
@@ -1718,11 +1777,30 @@ function renderTV(){
      '</div></div>';
    }
  }else{
+  if(state.fin.view==="quote"){
    html='<div class="tv-stage gala theme-party-pink">'+confettiHtml()+
    '<div class="ghost-mark" aria-hidden="true">10</div><div class="tv-inner pop">'+
    '<div class="tv-kicker">FINALE · 收尾</div>'+
    '<div class="tv-question finale-title">'+partyChars("用一句話，")+'<br>'+partyChars("送給十年後的我們")+'</div>'+
    '<div><span class="tv-sub finale-sub">一人一句，講完一起合照。</span></div></div></div>';
+  }else{
+   var groups=rankGroups(state.scores),G=groups.length,shown=Math.min(state.fin.shown,G);
+   var allOpen=shown>=G,fresh=shown>lastFinShown;lastFinShown=shown;
+   var rows=groups.map(function(g,i){
+     var open=i>=G-shown,isNew=open&&fresh&&i===G-shown,champ=open&&i===0;
+     var names=open
+       ?g.names.map(function(n){return '<span class="rank-person">'+avatarHtml(n)+esc(n)+'</span>'}).join("")
+       :'<span class="rank-person">'+avatarHtml(null)+'？？？</span>';
+     return '<div class="rank-row'+(open?" open":" hidden")+(champ?" champ":"")+(isNew?" pop":"")+'">'+
+       '<span class="rank-no">#'+(open?g.rank:"?")+'</span>'+
+       '<span class="rank-names">'+names+'</span>'+
+       '<span class="rank-score">'+(open?g.score+" 分":"?? 分")+'</span></div>'}).join("");
+   html='<div class="tv-stage gala theme-party-yellow rank-stage">'+(allOpen&&fresh?confettiHtml():"")+
+   '<div class="ghost-mark" aria-hidden="true">10</div><div class="tv-inner">'+
+   '<div class="tv-kicker">FINALE · 年度排行榜</div>'+
+   '<div class="tv-title rank-title">'+(allOpen?(fresh?partyChars("年度最熟同學！"):esc("年度最熟同學！")):esc("到底誰最熟？"))+'</div>'+
+   '<div class="rank-list">'+rows+'</div></div></div>';
+  }
  }
  if(ACT_NUMERAL[a])html=html.replace(/^(<div class="tv-stage[^>]*>)/,
    '$1<div class="act-numeral" aria-hidden="true">'+ACT_NUMERAL[a]+'</div>');
@@ -1758,7 +1836,7 @@ function renderHost(){
    '<p class="muted" style="margin-top:14px">只有你看得到的答案（電視是 IG 貼文卡樣貌，揭曉前頭像、帳號、日期打碼；按揭曉後遮蔽打開，露出頭像首字、帳號、年月與文案原文）：</p>'+
    '<div class="big-answer">'+esc(q.name)+' '+esc(q.account)+'・'+q.year+' 年 '+q.month+' 月</div>'+
    '<p class="muted">'+esc(q.note)+'</p>'+
-   '<p class="muted">搶答判分：猜對人一分，年月最接近再一分，口頭計就好。</p>'+
+   '<p class="muted">搶答判分：猜對人一分，年月最接近再一分，在下方計分板加分。</p>'+
    (state.a1.revealed
      ?'<button class="btn secondary" id="unreveal">遮回去（恢復遮蔽版）</button>'
      :'<button class="btn" id="reveal">揭曉：打開遮蔽</button>')+
@@ -1771,7 +1849,7 @@ function renderHost(){
    '<div class="prompt-box">'+esc(lq.line)+'</div>'+
    '<p class="muted" style="margin-top:14px">只有你看得到的答案（電視揭曉前不會顯示）：</p>'+
    '<div class="big-answer">《'+esc(lq.title)+'》'+esc(lq.author)+'</div>'+
-   '<p class="muted">搶答判分：劇名 1 分、作者再 1 分，口頭計就好。</p>'+
+   '<p class="muted">搶答判分：劇名 1 分、作者再 1 分，在下方計分板加分。</p>'+
    (state.aLines.revealed?""
      :'<p class="muted">電視倒數 <b data-countdown data-ends="'+(state.aLines.quizEndsAt||0)+'">30</b> 秒，歸零只變色提醒、不強制。</p>'+
       '<button class="btn secondary" id="restartLineCount" style="margin-bottom:10px">重新開始 30 秒倒數</button>')+
@@ -1788,7 +1866,7 @@ function renderHost(){
    '<p class="muted">只有你看得到的答案（電視揭曉前只投圖片，不露劇名）：</p>'+
    '<div class="big-answer">《'+esc(dq.title)+'》'+esc(dq.designer)+'</div>'+
    '<p class="muted">'+esc(dq.note)+'</p>'+
-   '<p class="muted">搶答判分：劇名 1 分、設計師再 1 分，口頭計就好。</p>'+
+   '<p class="muted">搶答判分：劇名 1 分、設計師再 1 分，在下方計分板加分。</p>'+
    (state.aDesign.revealed?""
      :'<p class="muted">電視倒數 <b data-countdown data-ends="'+(state.aDesign.quizEndsAt||0)+'">30</b> 秒，歸零只變色提醒、不強制。</p>'+
       '<button class="btn secondary" id="restartDesignCount" style="margin-bottom:10px">重新開始 30 秒倒數</button>')+
@@ -1860,8 +1938,32 @@ function renderHost(){
    '<div class="card"><b>文字版 Prompt</b><div class="prompt-box" style="margin-top:10px;white-space:pre-wrap">'+esc(PROMPT)+'</div>'+
    '<b style="display:block;margin-top:18px">HTML 進階版 Prompt</b><div class="prompt-box" style="margin-top:10px">'+esc(PROMPT_HTML)+'</div></div>';
  }else{
-   h+='<div class="card"><div class="big-answer">收尾題在電視上</div><p class="muted">「用一句話送給十年後的我們」——一人一句，講完合照。</p>'+
-   '<button class="btn secondary" id="backAct5">回第五幕</button></div>';
+   var fg=rankGroups(state.scores),FG=fg.length,fshown=Math.min(state.fin.shown,FG);
+   if(state.fin.view==="quote"){
+     h+='<div class="card"><div class="big-answer">收尾題在電視上</div><p class="muted">「用一句話送給十年後的我們」——一人一句，講完合照。</p>'+
+     '<div class="btn-row"><button class="btn secondary" id="finRank">回到排行榜</button>'+
+     '<button class="btn secondary" id="backAct5">回第五幕</button></div></div>';
+   }else{
+     h+='<div class="card"><div class="kicker">收尾・年度排行榜</div>'+
+     '<div class="big-answer">已揭曉 '+fshown+' / '+FG+' 組</div>'+
+     '<p class="muted">從最後一名往上揭曉，同分的人會一起出現，最後一下是冠軍。</p>'+
+     '<button class="btn" id="finNext" '+(fshown>=FG?"disabled":"")+'>'+(fshown>=FG?"全部揭曉了":fshown===FG-1?"揭曉冠軍！":"揭曉下一名")+'</button>'+
+     '<div class="btn-row"><button class="btn secondary" id="finAll" '+(fshown>=FG?"disabled":"")+'>全部揭曉</button>'+
+     '<button class="btn secondary" id="finHide" '+(fshown===0?"disabled":"")+'>全部蓋回去</button></div>'+
+     '<button class="btn gold" id="finQuote" style="margin-top:10px">下一步：一句話送給十年後</button>'+
+     '<p class="muted" style="margin-top:16px">只有你看得到的完整排名：</p><div class="rank-host">'+
+     fg.map(function(g){return '<div><b>#'+g.rank+'</b> '+g.names.map(function(n){return avatarHtml(n)+esc(n)}).join("、")+'（'+g.score+' 分）</div>'}).join("")+
+     '</div><button class="btn secondary" id="backAct5" style="margin-top:12px">回第五幕</button></div>';
+   }
+ }
+ if(a>=1){
+   h+='<div class="card"><b>計分板</b><p class="muted" style="margin:6px 0 0">按 +1 加分。分數會同步保存，收尾時電視公布排名；按「重置遊戲」才會歸零。</p><div class="score-list">'+
+   PEOPLE.map(function(n){var sc=state.scores[n]||0;
+     return '<div class="score-row"><span class="score-name">'+avatarHtml(n)+esc(n)+'</span>'+
+       '<button class="score-btn" data-score="'+esc(n)+'" data-delta="-1" aria-label="'+esc(n)+' 減一分" '+(sc===0?"disabled":"")+'>−</button>'+
+       '<span class="score-val">'+sc+'</span>'+
+       '<button class="score-btn plus" data-score="'+esc(n)+'" data-delta="1" aria-label="'+esc(n)+' 加一分">+1</button></div>'}).join("")+
+   '</div></div>';
  }
  h+='<div class="card"><button class="btn danger" id="resetBtn">'+(resetArmed?"確定重置？進度、抽籤、已交答案全部清掉":"重置遊戲")+'</button>'+
  '<p class="muted">測試時隨便按沒關係，正式開始前重置一次就乾淨了。</p></div></div>';
@@ -1934,6 +2036,14 @@ function renderHost(){
    hostSet(function(s){s.a3.view="titles";s.a3.titles=titles;s.a3.revealName=null;s.a3.revealText="";
      s.a3.page=0;s.a3.auto=false;s.a3.paused=false;s.a3.pageDur=0;s.a3.pageEndsAt=0;s.a3.remainMs=0})});
  on("toFinale",function(){hostSet(function(s){s.act=6})});
+ document.querySelectorAll("[data-score]").forEach(function(b){
+   b.addEventListener("click",function(){var n=b.dataset.score,d=+b.dataset.delta;
+     hostSet(function(s){s.scores[n]=Math.max(0,(s.scores[n]||0)+d)})})});
+ on("finNext",function(){hostSet(function(s){s.fin.shown=Math.min(rankGroups(s.scores).length,s.fin.shown+1)})});
+ on("finAll",function(){hostSet(function(s){s.fin.shown=rankGroups(s.scores).length})});
+ on("finHide",function(){hostSet(function(s){s.fin.shown=0})});
+ on("finQuote",function(){hostSet(function(s){s.fin.view="quote"})});
+ on("finRank",function(){hostSet(function(s){s.fin.view="rank"})});
  on("backAct5",function(){hostSet(function(s){s.act=5})});
  on("resetBtn",function(){
    if(!resetArmed){resetArmed=true;render();return}
